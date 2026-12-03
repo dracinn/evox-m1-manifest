@@ -46,6 +46,9 @@ heal_broken_worktrees() {
         fi
     done < .repo/project.list
     [ "$n" -gt 0 ] && echo ">> removed $n broken worktree(s)"
+    # explicit success — the && test above yields false when nothing was
+    # broken, which would errexit the caller under set -e
+    return 0
 }
 
 echo ">> repo sync"
