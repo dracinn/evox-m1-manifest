@@ -31,17 +31,35 @@ echo ">> installing local manifests"
 mkdir -p .repo/local_manifests
 cp "$MANIFEST_REPO"/local_manifests/*.xml .repo/local_manifests/
 
+# Half-initialized work trees (from raced/failed checkouts) cannot be
+# recovered by repo itself — "Cannot initialize work tree" / "unparseable
+# HEAD" persist forever. Delete any project dir without a valid .git so
+# the next sync attempt re-creates it cleanly.
+heal_broken_worktrees() {
+    [ -f .repo/project.list ] || return 0
+    local n=0 proj
+    while IFS= read -r proj; do
+        [ -n "$proj" ] || continue
+        if [ -e "$proj" ] && ! git -C "$proj" rev-parse --git-dir >/dev/null 2>&1; then
+            rm -rf "$proj"
+            n=$((n + 1))
+        fi
+    done < .repo/project.list
+    [ "$n" -gt 0 ] && echo ">> removed $n broken worktree(s)"
+}
+
 echo ">> repo sync"
 # Parallel work-tree initialization races are transient — the canonical
 # CI practice is retrying sync; healed projects are skipped on re-run.
 # Jobs are capped: 32-way parallel checkouts amplify the race frequency.
 syncok=0
 for attempt in 1 2 3 4; do
+    heal_broken_worktrees
     if repo sync -j"${REPO_SYNC_JOBS:-16}" -c --no-tags --optimized-fetch; then
         syncok=1
         break
     fi
-    echo ">> repo sync attempt $attempt failed — retrying (transient checkout races)"
+    echo ">> repo sync attempt $attempt failed — healing and retrying"
     sleep 5
 done
 [ "$syncok" = 1 ] || { echo "error: repo sync failed after 4 attempts" >&2; exit 1; }
