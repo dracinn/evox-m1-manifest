@@ -32,7 +32,19 @@ mkdir -p .repo/local_manifests
 cp "$MANIFEST_REPO"/local_manifests/*.xml .repo/local_manifests/
 
 echo ">> repo sync"
-repo sync -j"$(nproc)" -c --no-tags --optimized-fetch
+# Parallel work-tree initialization races are transient — the canonical
+# CI practice is retrying sync; healed projects are skipped on re-run.
+# Jobs are capped: 32-way parallel checkouts amplify the race frequency.
+syncok=0
+for attempt in 1 2 3 4; do
+    if repo sync -j"${REPO_SYNC_JOBS:-16}" -c --no-tags --optimized-fetch; then
+        syncok=1
+        break
+    fi
+    echo ">> repo sync attempt $attempt failed — retrying (transient checkout races)"
+    sleep 5
+done
+[ "$syncok" = 1 ] || { echo "error: repo sync failed after 4 attempts" >&2; exit 1; }
 
 echo ">> done — device layer at device/apple/m1"
 ls device/apple/m1/j313/AndroidProducts.mk
