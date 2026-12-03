@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  evox-m1.xml — Apple Silicon layer for an Evolution X (cnb) checkout.
+
+  Install into .repo/local_manifests/ after `repo init` (tools/sync.sh
+  does it). Deliberately minimal: only what must be inside the Android
+  tree. Kernel, Mesa, boot chain and recovery are built OUT of tree and
+  staged as artifacts — see pins/pinned-revisions.xml for their lockfile.
+
+  Development note: the device repo tracks refs/heads/main during active
+  bring-up. Production manifests must pin exact commits — run
+  tools/pin.sh before a release build.
+-->
+<manifest>
+
+    <remote
+        name="dracinn"
+        fetch="https://github.com/dracinn"
+        review="https://github.com/dracinn" />
+
+    <remote
+        name="aurora"
+        fetch="https://github.com/aurora-silicon"
+        review="https://github.com/aurora-silicon" />
+
+    <!-- Apple M1 device layer (j313 MacBook Air) -->
+    <project name="evox-device-apple-m1" remote="dracinn"
+        path="device/apple/m1"
+        revision="refs/heads/main" />
+
+    <!-- ALSA UCM2 profiles for Apple audio (tas5770l + cs42l83 + DMIC) —
+         staged to /vendor/etc/ucm2 by device/apple/m1/j313/device.mk -->
+    <project name="alsa-ucm-conf-asahi" remote="aurora"
+        path="vendor/apple/audio/alsa-ucm-conf"
+        revision="3825380752e8fe38f242640a0629e77ae7793a04" />
+
+</manifest>

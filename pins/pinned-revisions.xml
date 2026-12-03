@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Evolution X Apple Silicon lockfile manifest (reproducible build).
+
+  Snapshot of upstream revisions taken 2026-12-01. Use with:
+
+      repo init -u <this-repo> -m pinned-revisions.xml
+
+  Update policy: bump pins only through tools/build/bump-pins.sh so
+  pinned-revisions.yaml stays in sync, and only after CI produces a testable
+  build for the new revision.
+-->
+<manifest>
+
+    <remote
+        name="aurora"
+        fetch="https://github.com/aurora-silicon" />
+
+    <remote
+        name="orangefox"
+        fetch="https://gitlab.com/OrangeFox" />
+
+    <default
+        remote="aurora"
+        sync-j="8" />
+
+    <!-- Native Apple Silicon kernel (default branch: main) -->
+    <project name="linux"
+        path="kernel/aurora/upstream"
+        revision="cafee219b1e9676e29d201960327a222425759fe" />
+
+    <!-- AGX OpenGL ES / Vulkan userspace drivers (default branch: aurora-wip) -->
+    <project name="mesa"
+        path="external/mesa-aurora"
+        revision="df697d1fe7cd70d88361444a1e9b48e67bb76e86" />
+
+    <!-- Apple Silicon boot infrastructure (m1n1-based) -->
+    <project name="aura"
+        path="boot/aura"
+        revision="34534c5fc77a07d84dfb83ea811e25bb002cbf9b" />
+
+    <project name="m1n1"
+        path="boot/m1n1"
+        revision="483d2a6b428c8f62cbb11b0f7e24efbecb5cb740" />
+
+    <!-- Alternative U-Boot stage -->
+    <project name="u-boot"
+        path="boot/u-boot"
+        revision="6e3be568554a6d10e53433f5f8b8ee6537afbefb"
+        groups="optional-bootloader" />
+
+    <!-- Apple audio integration + ALSA UCM profiles -->
+    <project name="asahi-audio"
+        path="vendor/aurora/audio/asahi-audio"
+        revision="ca824f8db4d5a79a8221c054649f52a5b37af94d" />
+
+    <project name="alsa-ucm-conf-asahi"
+        path="vendor/aurora/audio/alsa-ucm-conf"
+        revision="3825380752e8fe38f242640a0629e77ae7793a04" />
+
+    <!-- Hardware diagnostics (J313 validation) -->
+    <project name="aurora-diag"
+        path="tools/diagnostics/aurora-diag"
+        revision="9a389236a13038c8b201b29cbda204088ccf75b5"
+        groups="tools" />
+
+    <!-- Pinned hardware-stack reference -->
+    <project name="nixos-aurora"
+        path="external/nixos-aurora"
+        revision="04188d06223af00c45a1da3a5b99a94eccc399c0"
+        groups="reference" />
+
+    <!-- macOS-preserving installer reference -->
+    <project name="aurora-installer"
+        path="tools/installer/aurora-installer"
+        revision="88b2078eb12fb340cad7c0f02688dec991f21053"
+        groups="reference" />
+
+    <!-- ================================================================
+         OrangeFox recovery — SEPARATE WORKSPACE, reference-only pins.
+
+         The recovery is built from OrangeFox's own minimal manifest
+         (`repo init -u https://gitlab.com/OrangeFox/Manifest -b fox_16.0`)
+         into an independent workspace; these entries only record which
+         upstream SHAs our twrp_j313 device tree was verified against —
+         they are not synced into this tree (their paths would collide
+         with AOSP's build/system-core).
+         ================================================================ -->
+    <project name="bootable/Recovery" remote="orangefox"
+        revision="c3f8b674172199e13ad4bf93f0cb3878cf761470"
+        groups="recovery-reference" />
+    <project name="vendor/recovery" remote="orangefox"
+        revision="1998cfcaca9bb247ea20d587e565676faa281de9"
+        groups="recovery-reference" />
+    <project name="system/core" remote="orangefox"
+        revision="1e08a1374a2ebebd1ae828e44a53535f12c30258"
+        groups="recovery-reference" />
+    <project name="build/make" remote="orangefox"
+        revision="2709bd0baf0b2ae2299b5f5654bf5e1b46a26370"
+        groups="recovery-reference" />
+    <project name="build/soong" remote="orangefox"
+        revision="6dc77879464584ef3f178cae622134ed0bf19e1e"
+        groups="recovery-reference" />
+    <project name="external/libvterm" remote="orangefox"
+        revision="3bb6aa785afa0d0fce6cc71dc9a10b4557dd64e7"
+        groups="recovery-reference" />
+    <project name="external/libarchive" remote="orangefox"
+        revision="29ca63907f02e3cc19178af2e3e1d4c2f4ca6407"
+        groups="recovery-reference" />
+
+</manifest>
