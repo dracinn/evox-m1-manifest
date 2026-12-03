@@ -67,5 +67,22 @@ for attempt in 1 2 3 4; do
 done
 [ "$syncok" = 1 ] || { echo "error: repo sync failed after 4 attempts" >&2; exit 1; }
 
+# repo does not resolve git-lfs objects — repos like vendor/gms carry APKs
+# as 134-byte LFS pointer files, which fail the build much later with
+# "failed opening zip: Invalid file". Pull real objects in any project whose
+# .gitattributes references lfs.
+echo ">> resolving git-lfs objects"
+lfsn=0
+while IFS= read -r attrs; do
+    proj="$(dirname "$attrs")"
+    if git -C "$proj" lfs pull >/dev/null 2>&1; then
+        lfsn=$((lfsn + 1))
+    else
+        echo "warning: git lfs pull failed in $proj" >&2
+    fi
+done < <(grep -rl "filter=lfs" --include=".gitattributes" . \
+    --exclude-dir=.repo 2>/dev/null | sed 's|^\./||')
+echo ">> git-lfs objects resolved in $lfsn project(s)"
+
 echo ">> done — device layer at device/apple/m1"
 ls device/apple/m1/j313/AndroidProducts.mk
