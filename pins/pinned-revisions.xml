@@ -108,4 +108,25 @@
         revision="29ca63907f02e3cc19178af2e3e1d4c2f4ca6407"
         groups="recovery-reference" />
 
+
+    <!-- dracinn forks carrying the j313 delta — these are what actually boots.
+         Updated 2026-12-08; bump only after boot-confirmed. -->
+    <remote name="dracinn" fetch="https://github.com/dracinn" />
+
+    <project name="evox-kernel-apple-m1"
+        path="kernel/dracinn/evox-apple-m1"
+        revision="2f0c35d64586cde61754ea577d87a7742bfdac07" remote="dracinn" />
+
+    <project name="evox-device-apple-m1"
+        path="device/apple/m1"
+        revision="e8f690ae67690a644c2badb01945f132b69698b6" remote="dracinn" />
+
+    <project name="evox-orangefox-recovery"
+        path="bootable/recovery"
+        revision="5ce3f137f3af23462980dc5eb176cb3c2686e86f" remote="dracinn" />
+
+    <project name="ghidora"
+        path="boot/ghidora"
+        revision="d69bcd6b9d777d2fdcb9b114ce4d48e495b3b32d" remote="dracinn" />
+
 </manifest>
